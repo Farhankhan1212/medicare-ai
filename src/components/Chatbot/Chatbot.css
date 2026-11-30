@@ -1,0 +1,35 @@
+.medibot { position: fixed; right: 20px; bottom: 20px; z-index: 2000; font-family: 'Inter', system-ui, sans-serif; }
+.medibot-fab {
+    width: 58px; height: 58px; border-radius: 50%; border: 0; cursor: pointer; font-size: 26px; color: #04120f;
+    background: linear-gradient(135deg, #34d399, #2dd4bf); box-shadow: 0 10px 30px -6px rgba(16, 185, 129, .7);
+    display: flex; align-items: center; justify-content: center; margin-left: auto; transition: transform .2s;
+}
+.medibot-fab:hover { transform: scale(1.08); }
+.medibot-panel {
+    width: 360px; max-width: calc(100vw - 32px); height: 520px; max-height: calc(100vh - 110px);
+    background: #0c211e; border: 1px solid rgba(94, 200, 170, .3); border-radius: 18px; margin-bottom: 14px;
+    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8);
+}
+.medibot-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: linear-gradient(135deg, #059669, #0891b2); color: #fff; }
+.medibot-title { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.medibot-title small { font-weight: 400; opacity: .85; font-size: 12px; }
+.medibot-dot { width: 9px; height: 9px; border-radius: 50%; background: #bef264; box-shadow: 0 0 8px #bef264; }
+.medibot-close { background: none; border: 0; color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+.medibot-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.medibot-msg { max-width: 85%; padding: 9px 13px; border-radius: 14px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+.medibot-msg.assistant { background: rgba(255, 255, 255, .07); color: #e6fff7; align-self: flex-start; border-bottom-left-radius: 4px; }
+.medibot-msg.user { background: linear-gradient(135deg, #10b981, #0d9488); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.medibot-suggest { display: flex; flex-wrap: wrap; gap: 6px; }
+.medibot-suggest button { background: transparent; color: #6ee7b7; border: 1px solid rgba(110, 231, 183, .4); border-radius: 999px; padding: 5px 11px; font-size: 12.5px; cursor: pointer; }
+.medibot-suggest button:hover { background: rgba(110, 231, 183, .12); }
+.medibot-typing { display: flex; gap: 4px; }
+.medibot-typing span { width: 7px; height: 7px; border-radius: 50%; background: #9fc9bd; animation: medibot-bounce 1.2s infinite; }
+.medibot-typing span:nth-child(2) { animation-delay: .15s; }
+.medibot-typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes medibot-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-5px); opacity: 1; } }
+.medibot-input { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid rgba(94, 200, 170, .2); }
+.medibot-input input { flex: 1; background: rgba(255, 255, 255, .06); border: 1px solid rgba(94, 200, 170, .25); color: #e6fff7; border-radius: 10px; padding: 9px 12px; outline: none; font-size: 14px; }
+.medibot-input input:focus { border-color: #34d399; }
+.medibot-input button { background: #10b981; color: #04120f; border: 0; border-radius: 10px; padding: 0 16px; font-weight: 600; cursor: pointer; }
+.medibot-input button:disabled { opacity: .45; cursor: not-allowed; }
+.medibot-note { font-size: 10.5px; color: #9fc9bd; text-align: center; padding: 0 12px 8px; }
