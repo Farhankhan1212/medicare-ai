@@ -6,22 +6,28 @@ import { connectDB } from "../src/shared/db";
 let dbConnection: Promise<unknown> | null = null;
 
 export default async function handler(req: any, res: any) {
+  const pathname = (req.url || "").split("?")[0];
+
+  // Health-check routes do not need MongoDB.
+  if (pathname === "/" || pathname === "/health") {
+    return app(req, res);
+  }
+
   try {
     if (!dbConnection) {
       dbConnection = connectDB();
     }
 
     await dbConnection;
-
-    return app(req, res);
   } catch (error) {
-    console.error("Database connection error:", error);
-
+    console.error("MongoDB connection failed:", error);
     dbConnection = null;
 
     return res.status(500).json({
       success: false,
-      message: "Database connection failed"
+      message: "Database connection failed",
     });
   }
+
+  return app(req, res);
 }

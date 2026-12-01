@@ -1,6 +1,15 @@
+
 {
   "functions": {
-    "api/index.ts": { "includeFiles": "template/**", "maxDuration": 30 }
+    "api/index.ts": {
+      "includeFiles": "template/**",
+      "maxDuration": 30
+    }
   },
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ]
 }
