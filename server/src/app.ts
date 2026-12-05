@@ -16,15 +16,29 @@ import config from "./config";
 
 const app: Application = express();
 
+// Allowed browser origins. CLIENT_URL may hold several comma-separated URLs.
+// Trailing slashes are removed because the browser's Origin header never has one,
+// so "https://app.vercel.app/" in an env var would otherwise block every request.
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  process.env.CLIENT_LOCAL_URL,
+  "http://localhost:3000",
+  "http://localhost:5173",
+  "http://127.0.0.1:3000",
+]
+  .filter(Boolean)
+  .flatMap((v) => String(v).split(","))
+  .map((v) => v.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: [
-      config.clientUrl,
-      process.env.CLIENT_LOCAL_URL,
-      "http://localhost:3000",
-      "http://localhost:5173",
-      "http://127.0.0.1:3000",
-    ].filter(Boolean) as string[],
+    origin: (origin, callback) => {
+      // no Origin header = curl / server-to-server / same-origin
+      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      console.warn(`CORS blocked origin: ${origin}. Allowed: ${allowedOrigins.join(", ")}`);
+      return callback(null, false);
+    },
     credentials: true,
   })
 );

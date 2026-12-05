@@ -17,7 +17,15 @@ type ILginResponse = {
 }
 
 const loginUser = async (user: any): Promise<ILginResponse> => {
-    const { email: IEmail, password } = user;
+    const { email: rawEmail, password } = user || {};
+    if (typeof rawEmail !== 'string' || typeof password !== 'string' || !rawEmail || !password) {
+        throw new ApiError(httpStatus.BAD_REQUEST, "Email and password are required !");
+    }
+    if (!config.jwt.secret) {
+        console.error('JWT_SECRET is not set');
+        throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, "Server auth is not configured (JWT_SECRET missing) !");
+    }
+    const IEmail = rawEmail.trim();
     const isUserExist = await Auth.findOne({ email: IEmail });
 
     if (!isUserExist) {

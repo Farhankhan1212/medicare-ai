@@ -4,10 +4,13 @@ import path from 'path';
 
 dotenv.config({ path: path.join(process.cwd(), '.env') });
 
-const clientUrl =
+const stripSlash = (u?: string) => (u || '').trim().replace(/\/+$/, '');
+
+const clientUrl = stripSlash(
     process.env.NODE_ENV === "development"
         ? process.env.CLIENT_LOCAL_URL
-        : process.env.CLIENT_URL;
+        : process.env.CLIENT_URL
+);
 
 export default {
     env: process.env.NODE_ENV,
@@ -17,7 +20,8 @@ export default {
 
     jwt: {
         secret: process.env.JWT_SECRET,
-        JWT_EXPIRES_IN: process.env.JWT_EXPIRED_IN,
+        // accepts either spelling of the variable; jwt.sign() throws if expiresIn is undefined
+        JWT_EXPIRES_IN: process.env.JWT_EXPIRED_IN || process.env.JWT_EXPIRES_IN || '7d',
         refresh_secret: process.env.JWT_REFRESH_SECRET,
     },
 

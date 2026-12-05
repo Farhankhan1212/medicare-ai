@@ -12,6 +12,7 @@ import { DoctorTimeSlotRouter } from "../modules/doctorTimeSlot/doctorTimeSlot.r
 import { BlogRoutes } from "../modules/blog/blog.route";
 import { MedicineRouter } from "../modules/medicines/medicine.route";
 import { ContactRouter } from "../modules/contact/contact.route";
+import { ChatbotRouter } from "../modules/chatbot/chatbot.route";
 
 const router = express.Router();
 
@@ -27,6 +28,7 @@ const moduleRoutes = [
   { path: "/blogs", route: BlogRoutes },
   { path: "/medicine", route: MedicineRouter },
   { path: "/contact", route: ContactRouter },
+  { path: "/chatbot", route: ChatbotRouter },
 ];
 
 moduleRoutes.forEach((route) => {

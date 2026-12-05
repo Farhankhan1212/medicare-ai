@@ -18,6 +18,11 @@ const { v4: uuidv4 } = require('uuid');
 
 type Doctor = Record<string, any>;
 
+// Email verification is OFF unless REQUIRE_EMAIL_VERIFICATION=true (it needs working SMTP settings).
+// When it is off, new doctor accounts are created already verified and can log in right away.
+// Admin approval (the `approved` flag) is separate and still controls who appears in the public list.
+const requireEmailVerification = process.env.REQUIRE_EMAIL_VERIFICATION === 'true';
+
 // user input is never trusted as a regex or as a Mongo operator
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const stripOperators = (obj: Record<string, any>) => {
@@ -62,7 +67,7 @@ const create = async (payload: any): Promise<any> => {
     if (existEmail) {
         throw new Error("Email Already Exist !!")
     }
-    const doctor = await DoctorModel.create(stripOperators(othersData));
+    const doctor = await DoctorModel.create({ ...stripOperators(othersData), verified: !requireEmailVerification });
     try {
         await Auth.create({
             email: doctor.email,
@@ -76,7 +81,7 @@ const create = async (payload: any): Promise<any> => {
         throw error;
     }
 
-    if (doctor.id) {
+    if (requireEmailVerification && doctor.id) {
         await sendVerificationEmail(doctor)
     }
     return doctor;
@@ -89,7 +94,9 @@ const getAllDoctors = async (filters: IDoctorFilters, options: IOption, includeU
     const andCondition: any[] = [];
     // public list shows only admin-approved doctors
     if (!includeUnapproved) {
-        andCondition.push({ approved: true });
+        // `$ne: false` (not `true`) so older records that predate the `approved` field are still listed;
+        // only doctors an admin explicitly un-approved / new sign-ups (default false) stay hidden
+        andCondition.push({ approved: { $ne: false } });
     }
     if (searchTerm) {
         const rx = new RegExp(escapeRegex(String(searchTerm)), 'i');

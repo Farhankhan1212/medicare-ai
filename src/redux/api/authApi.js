@@ -17,9 +17,9 @@ export const authApi = baseApi.injectEndpoints({
         try {
           const response = (await queryFulfilled).data;
 
-          // Expected unwrapped response:
-          // { data: { accessToken, user }, meta: ... }
-          const accessToken = response?.data?.accessToken;
+          // axiosInstance already unwraps the HTTP body (body.data), so `response`
+          // is { accessToken, user } - NOT { data: { accessToken } }.
+          const accessToken = response?.accessToken ?? response?.data?.accessToken;
 
           if (!accessToken) {
             console.error(

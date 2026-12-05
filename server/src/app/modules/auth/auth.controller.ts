@@ -16,7 +16,9 @@ const Login = catchAsync(async (req: Request, res: Response) => {
 
     const cookieOptions = {
         secure: config.env === 'production',
-        httpOnly: true
+        httpOnly: true,
+        // frontend and backend are different Vercel domains in production
+        sameSite: (config.env === 'production' ? 'none' : 'lax') as 'none' | 'lax'
     }
     res.cookie('accessToken', accessToken, cookieOptions)
     sendResponse(res, {

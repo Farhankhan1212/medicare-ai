@@ -6,7 +6,9 @@ import { Secret } from "jsonwebtoken";
 
 export const auth = (...rules: string[]) => async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const token = req.headers.authorization;
+        const header = req.headers.authorization;
+        // accept both the raw token (what the frontend sends) and "Bearer <token>"
+        const token = header?.startsWith('Bearer ') ? header.slice(7) : header;
         if (!token) {
             throw new ApiError(404, "Token is not Found !!")
         }

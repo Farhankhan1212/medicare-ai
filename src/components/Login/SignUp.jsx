@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { FaCheck, FaEnvelope, FaLock, FaTimes, FaUser } from 'react-icons/fa';
 import SocialSignUp from './SocialSignUp';
 import Spinner from 'react-bootstrap/Spinner'
@@ -42,7 +42,7 @@ const SignUp = ({ setSignUp }) => {
     useEffect(() => {
         // doctor account
         if (dIsError && dError) {
-            message.error("Email Already Exist !!")
+            message.error(dError?.data?.message || "Doctor sign up failed")
             setLoading(false);
         }
 
@@ -59,7 +59,7 @@ const SignUp = ({ setSignUp }) => {
 
         // Patient account
         if (pIsError && pError) {
-            message.error("Email Already Exist !!")
+            message.error(pError?.data?.message || "Sign up failed")
             setLoading(false);
         }
         if (!pIsError && pIsSuccess) {

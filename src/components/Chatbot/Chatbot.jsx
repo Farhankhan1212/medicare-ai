@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './Chatbot.css';
 
-const CHAT_URL = `${process.env.REACT_APP_CHAT_URL || ''}/api/chat`;
+import { getBaseUrl } from '../../helpers/config/envConfig';
+
+// POST {REACT_APP_API_BASE_URL}/chatbot  ->  { data: { reply } }  (Google Gemini on the backend)
+const CHAT_URL = `${getBaseUrl()}/chatbot`;
 const GREETING = 'Namaste! 👋 Main MediBot hun. Appointment booking, doctor search ya general health info mein madad kar sakta hun. Kya poochna hai?';
 const SUGGESTIONS = ['Appointment kaise book karun?', 'Doctor kaise dhundhun?', 'Appointment track karna hai'];
 
@@ -27,10 +30,16 @@ const Chatbot = () => {
             const res = await fetch(CHAT_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ messages: next }),
+                // the greeting is UI-only, so it is not sent as history
+                body: JSON.stringify({
+                    message: content,
+                    history: messages.slice(1).map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', content: m.content })),
+                }),
             });
             const data = await res.json().catch(() => ({}));
-            const reply = res.ok ? data.reply : (data.error || 'Kuch gadbad ho gayi, dobara try karein.');
+            const reply = res.ok
+                ? (data?.data?.reply || data?.reply || 'Sorry, I could not answer that.')
+                : (data?.message || data?.error || 'Kuch gadbad ho gayi, dobara try karein.');
             setMessages((m) => [...m, { role: 'assistant', content: reply }]);
         } catch (e) {
             setMessages((m) => [...m, { role: 'assistant', content: 'Network error. Please try again.' }]);
