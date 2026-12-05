@@ -3,7 +3,7 @@ import express, {
   Application,
   NextFunction,
   Request,
-  Response
+  Response,
 } from "express";
 
 import cors from "cors";
@@ -16,16 +16,18 @@ import config from "./config";
 
 const app: Application = express();
 
-app.use(cors({
-  origin: [
-    config.clientUrl,
-    process.env.CLIENT_LOCAL_URL,
-    "http://localhost:3000",
-    "http://localhost:5173",
-    "http://127.0.0.1:3000"
-  ].filter(Boolean) as string[],
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: [
+      config.clientUrl,
+      process.env.CLIENT_LOCAL_URL,
+      "http://localhost:3000",
+      "http://localhost:5173",
+      "http://127.0.0.1:3000",
+    ].filter(Boolean) as string[],
+    credentials: true,
+  })
+);
 
 app.use(cookieParser());
 app.use(express.json());
@@ -37,7 +39,7 @@ app.get("/", (req: Request, res: Response) => {
     success: true,
     message: "Medicare AI Backend API is running",
     health: "/health",
-    api: "/api/v1"
+    api: "/api/v1",
   });
 });
 
@@ -45,7 +47,7 @@ app.get("/health", (req: Request, res: Response) => {
   res.status(200).json({
     success: true,
     message: "Medicare AI API is healthy",
-    status: "OK"
+    status: "OK",
   });
 });
 
@@ -54,30 +56,32 @@ app.use("/api/v1", router);
 app.use((req: Request, res: Response) => {
   res.status(404).json({
     success: false,
-    message: `Route ${req.originalUrl} not found`
+    message: `Route ${req.originalUrl} not found`,
   });
 });
 
-app.use((
-  err: any,
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
-  console.error("SERVER ERROR:", err);
+app.use(
+  (
+    err: any,
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    console.error("SERVER ERROR:", err);
 
-  const statusCode =
-    err instanceof ApiError
-      ? err.statusCode
-      : httpStatus.INTERNAL_SERVER_ERROR;
-
-  res.status(statusCode).json({
-    success: false,
-    message:
+    const statusCode =
       err instanceof ApiError
-        ? err.message
-        : err?.message || "Something went wrong"
-  });
-});
+        ? err.statusCode
+        : httpStatus.INTERNAL_SERVER_ERROR;
+
+    res.status(statusCode).json({
+      success: false,
+      message:
+        err instanceof ApiError
+          ? err.message
+          : err?.message || "Something went wrong",
+    });
+  }
+);
 
 export default app;
